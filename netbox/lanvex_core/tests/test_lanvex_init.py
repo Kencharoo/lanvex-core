@@ -100,7 +100,7 @@ class LanvexInitTest(TestCase):
         self.assertEqual(CustomField.objects.filter(name__in=[s.name for s in CUSTOM_FIELDS]).count(), 3)
         self.assertEqual(CustomField.objects.get(name='lanvex_access').type, 'json')
 
-    def test_records_settings_on_devices_but_does_not_add_or_delete_them(self):
+    def test_adds_devices_and_records_settings_on_them_but_does_not_delete_them(self):
         from dcim.models import Device, DeviceRole, DeviceType, Manufacturer, Site
 
         run()
@@ -116,4 +116,9 @@ class LanvexInitTest(TestCase):
         self.assertEqual(r.json()['config_context'], {'lanvex': {'dns_servers': ['10.0.0.53']}})
         self.assertEqual(api().delete(url).status_code, 403)
         new = {'name': 'gw2', 'site': site.pk, 'device_type': kind.pk, 'role': role.pk}
-        self.assertEqual(api().post(reverse('dcim-api:device-list'), new, format='json').status_code, 403)
+        self.assertEqual(api().post(reverse('dcim-api:device-list'), new, format='json').status_code, 201)
+        # What adding a device takes is readable; device types and roles are added in Lanvex Core itself.
+        self.assertEqual(api().get(reverse('dcim-api:devicetype-list')).json()['count'], 1)
+        self.assertEqual(api().get(reverse('dcim-api:location-list')).status_code, 200)
+        kind2 = {'manufacturer': maker.pk, 'model': 'Switch', 'slug': 'switch'}
+        self.assertEqual(api().post(reverse('dcim-api:devicetype-list'), kind2, format='json').status_code, 403)

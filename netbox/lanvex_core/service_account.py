@@ -63,10 +63,19 @@ SERVICE_PERMISSIONS = (
     ServicePermission(
         name='Lanvex: devices and virtual machines',
         actions=('view', 'change'),
-        object_types=('dcim.device', 'virtualization.virtualmachine'),
+        object_types=('virtualization.virtualmachine',),
         description=(
             "Lanvex records a server's DNS servers, search domains and static routes in its local config context "
-            'data (key lanvex), when an administrator records them. It does not add or delete devices.'
+            'data (key lanvex), when an administrator records them. It does not add or delete virtual machines.'
+        ),
+    ),
+    ServicePermission(
+        name='Lanvex: devices',
+        actions=('view', 'add', 'change'),
+        object_types=('dcim.device',),
+        description=(
+            'Lanvex adds a device an administrator adds in Lanvex, and records settings as for virtual machines. '
+            'It does not delete devices.'
         ),
     ),
     ServicePermission(
@@ -74,7 +83,8 @@ SERVICE_PERMISSIONS = (
         actions=('view',),
         object_types=(
             'ipam.vrf', 'ipam.role', 'ipam.vlangroup',
-            'dcim.site', 'dcim.devicerole', 'dcim.manufacturer',
+            'dcim.region', 'dcim.sitegroup', 'dcim.site', 'dcim.location',
+            'dcim.devicerole', 'dcim.devicetype', 'dcim.manufacturer', 'dcim.platform',
             'tenancy.tenant', 'core.objectchange',
         ),
         description='Read only.',
